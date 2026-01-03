@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>DriveAtHome — Full Control</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #05070c;
+  overflow: hidden;
+  color: #fff;
+}
+
+/* ===== TOP HUD ===== */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  padding: 0 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(to bottom, rgba(0,0,0,.85), rgba(0,0,0,.2));
+  z-index: 10;
+}
+
+.timer {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* ===== LIVE STATUS ===== */
+.live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+.live.green .live-dot {
+  background: #22c55e;
+  animation: pulse 1.4s infinite;
+}
+
+.live.yellow .live-dot {
+  background: #facc15;
+}
+
+.live.red .live-dot {
+  background: #ef4444;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34,197,94,.7); }
+  70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+
+/* ===== VIDEO ===== */
+.video {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #111827, #020617);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video span {
+  opacity: .35;
+  font-size: 14px;
+}
+
+/* ===== CROSSHAIR ===== */
+.crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255,255,255,.6);
+  border-radius: 50%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.crosshair:before,
+.crosshair:after {
+  content: "";
+  position: absolute;
+  background: rgba(255,255,255,.6);
+}
+
+.crosshair:before {
+  width: 2px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.crosshair:after {
+  height: 2px;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ===== CONTROLS ===== */
+.controls {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  padding: 0 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 10;
+}
+
+.joystick {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.2);
+  position: relative;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fire {
+  width: 96px;
+  height: 56px;
+  border-radius: 18px;
+  border: none;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  color: #fff;
+}
+
+.zoom {
+  width: 96px;
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.3);
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ===== END ===== */
+.end {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 44px;
+  border-radius: 16px;
+  border: none;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-weight: 600;
+  z-index: 10;
+}
+
+/* ===== START SCREEN ===== */
+#start-screen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #111827, #020617);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  gap: 24px;
+}
+
+#start-screen h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+#start-screen p {
+  font-size: 16px;
+  opacity: 0.7;
+  text-align: center;
+  max-width: 300px;
+}
+
+#start-btn {
+  width: 220px;
+  height: 56px;
+  border-radius: 18px;
+  border: none;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+#start-btn:active {
+  transform: scale(0.98);
+}
+
+#start-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#start-error {
+  color: #ef4444;
+  font-size: 14px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ===== CONTROL UI (hidden by default) ===== */
+#control-ui {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- START SCREEN (visible by default) -->
+<div id="start-screen">
+  <h1>READY TO START</h1>
+  <p>Click START to begin your control session</p>
+  <button id="start-btn" onclick="handleStart()">START</button>
+  <div id="start-error"></div>
+</div>
+
+<!-- CONTROL UI (hidden by default) -->
+<div id="control-ui">
+  <div class="hud-top">
+    <div class="timer" id="timer">05:00</div>
+    <div class="live red" id="liveStatus">
+      <div class="live-dot"></div>
+      <span id="liveText">BUSY</span>
+    </div>
+  </div>
+
+  <div class="video">
+    <span>Live video stream</span>
+  </div>
+
+  <div class="crosshair"></div>
+
+  <div class="controls">
+    <div class="joystick" id="moveJoystick"></div>
+
+    <div class="actions">
+      <button class="fire">FIRE</button>
+      <button class="zoom">ZOOM</button>
+    </div>
+
+    <div class="joystick" id="aimJoystick"></div>
+  </div>
+
+  <button class="end" onclick="endSession()">END SESSION</button>
+</div>
+
+<!-- nipplejs -->
+<script src="https://cdn.jsdelivr.net/npm/nipplejs@0.10.1/dist/nipplejs.min.js"></script>
+
+<script>
+/* ===== SESSION PARAMS ===== */
+const params = new URLSearchParams(window.location.search);
+const minutes = parseInt(params.get("time"), 10) || 5;
+
+/* ===== START SCREEN HANDLER ===== */
+let joysticksInitialized = false;
+
+async function handleStart() {
+  const startBtn = document.getElementById("start-btn");
+  const errorDiv = document.getElementById("start-error");
+  
+  startBtn.disabled = true;
+  errorDiv.textContent = "";
+  
+  // Get username (simple prompt for now)
+  const username = prompt("Enter your name:") || "Guest";
+  if (!username || username.trim() === "") {
+    errorDiv.textContent = "Name is required";
+    startBtn.disabled = false;
+    return;
+  }
+  
+  try {
+    const response = await fetch("http://" + window.location.hostname + ":5000/session/start", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: username.trim(),
+        session_type: minutes.toString(),
+        duration_minutes: minutes
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (!data.ok) {
+      errorDiv.textContent = data.error || "Failed to start session";
+      startBtn.disabled = false;
+      return;
+    }
+    
+    // Success - hide START screen, show control UI
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("control-ui").style.display = "block";
+    
+    // Initialize joysticks only after successful START
+    if (!joysticksInitialized) {
+      initializeJoysticks();
+      joysticksInitialized = true;
+    }
+    
+  } catch (error) {
+    errorDiv.textContent = "Connection error. Please try again.";
+    startBtn.disabled = false;
+  }
+}
+
+/* ===== TIMER ===== */
+let total = minutes * 60;
+const timer = document.getElementById("timer");
+
+function tick() {
+  const m = String(Math.floor(total / 60)).padStart(2,"0");
+  const s = String(total % 60).padStart(2,"0");
+  timer.textContent = `${m}:${s}`;
+  if (total > 0) total--;
+}
+tick();
+setInterval(tick, 1000);
+
+/* ===== LIVE STATUS ===== */
+function setLiveState(state) {
+  const el = document.getElementById("liveStatus");
+  const text = document.getElementById("liveText");
+  el.className = "live " + state;
+  if (state === "green") text.textContent = "LIVE NOW";
+  if (state === "yellow") text.textContent = "RESERVED";
+  if (state === "red") text.textContent = "BUSY";
+}
+setLiveState("red");
+
+/* ===== SAFE COMMAND SENDER ===== */
+function sendCommand(cmd) {
+  console.log("SEND:", cmd);
+}
+
+/* ===== JOYSTICKS (initialized only after START) ===== */
+let controlEnabled = true;
+let moveJoystick = null;
+let aimJoystick = null;
+
+function initializeJoysticks() {
+  moveJoystick = nipplejs.create({
+    zone: document.getElementById('moveJoystick'),
+    mode: 'static',
+    position: { left: '50%', top: '50%' },
+    size: 96,
+    color: 'white'
+  });
+
+  aimJoystick = nipplejs.create({
+    zone: document.getElementById('aimJoystick'),
+    mode: 'static',
+    position: { left: '50%', top: '50%' },
+    size: 96,
+    color: 'white'
+  });
+
+  moveJoystick.on('move', (evt, data) => {
+    if (!controlEnabled || !data) return;
+    const x = Math.cos(data.angle.radian) * (data.distance / 50);
+    const y = Math.sin(data.angle.radian) * (data.distance / 50);
+    sendCommand({ action: "move", x: +x.toFixed(2), y: +y.toFixed(2) });
+  });
+
+  moveJoystick.on('end', () => {
+    sendCommand({ action: "move", x: 0, y: 0 });
+  });
+
+  aimJoystick.on('move', (evt, data) => {
+    if (!controlEnabled || !data) return;
+    const yaw = Math.cos(data.angle.radian) * (data.distance / 50);
+    const pitch = Math.sin(data.angle.radian) * (data.distance / 50);
+    sendCommand({ action: "aim", yaw: +yaw.toFixed(2), pitch: +pitch.toFixed(2) });
+  });
+
+  aimJoystick.on('end', () => {
+    sendCommand({ action: "aim", yaw: 0, pitch: 0 });
+  });
+}
+
+/* ===== END ===== */
+function endSession() {
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

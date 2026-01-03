@@ -1,0 +1,22 @@
+# DriveAtHome Bridge Server Dependencies
+
+# RoboMaster SDK
+# Note: Install from official DJI SDK package
+# For Windows: Download from DJI website or use pip if available
+
+# WebSocket support
+websockets>=11.0.0
+
+# Flask for HTTP API
+Flask>=2.3.0
+
+# OpenCV for video frame encoding (JPEG)
+opencv-python>=4.8.0
+
+# NumPy (required by SDK and OpenCV)
+numpy>=1.24.0
+
+# Additional SDK dependencies (if not included in robomaster package)
+# These may be required depending on SDK installation method
+# Check SDK documentation for exact requirements
+
